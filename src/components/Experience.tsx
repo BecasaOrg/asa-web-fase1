@@ -37,7 +37,8 @@ export default function Experience({ intro }: { intro?: string }) {
   const [stageW, setStageW] = useState(0)
   const prev = useRef(0)
   const stage = useRef<HTMLDivElement>(null)
-  const touch = useRef<number | null>(null)
+  const drag = useRef<{ x: number; y: number; id: number; moved: boolean; horiz: boolean | null } | null>(null)
+  const justDragged = useRef(false)
   const p = pillars[i]
   const n = p.photos.length
 
@@ -90,12 +91,25 @@ export default function Experience({ intro }: { intro?: string }) {
             <div
               ref={stage} key={p.key} className={s.stage}
               style={{ height: geo ? geo.height : undefined }}
-              onTouchStart={e => { touch.current = e.touches[0].clientX }}
-              onTouchEnd={e => {
-                if (touch.current == null) return
-                const dx = e.changedTouches[0].clientX - touch.current; touch.current = null
-                if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
+              // Arrastrar con el mouse o deslizar con el dedo: avanza una foto cada ~70 px (ajuste 15 dic).
+              onPointerDown={e => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return
+                drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, horiz: e.pointerType === 'mouse' ? true : null }
               }}
+              onPointerMove={e => {
+                const d = drag.current; if (!d || d.id !== e.pointerId) return
+                const dx = e.clientX - d.x, dy = e.clientY - d.y
+                if (d.horiz === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) d.horiz = Math.abs(dx) > Math.abs(dy)
+                if (d.horiz === false) { drag.current = null; return }
+                if (Math.abs(dx) > 70) {
+                  if (!d.moved) { d.moved = true; e.currentTarget.classList.add(s.dragging); try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* sin captura */ } }
+                  go(dx < 0 ? 1 : -1); d.x = e.clientX; d.y = e.clientY
+                }
+              }}
+              onPointerUp={e => { if (drag.current?.moved) justDragged.current = true; drag.current = null; e.currentTarget.classList.remove(s.dragging) }}
+              onPointerCancel={e => { drag.current = null; e.currentTarget.classList.remove(s.dragging) }}
+              onClickCapture={e => { if (justDragged.current) { e.preventDefault(); e.stopPropagation(); justDragged.current = false } }}
+              onDragStart={e => e.preventDefault()}
             >
               {geo && p.photos.map((ph, k) => {
                 const pos = posOf(k, active)

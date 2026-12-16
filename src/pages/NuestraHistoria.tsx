@@ -22,10 +22,10 @@ export default function NuestraHistoria() {
   return (
     <>
       <PageHero
-        pills={[{ text: 'Nuestra historia', lime: true }, { text: 'Fundada por estudiantes-atletas' }]}
+        pills={[]}
         title="Tu talento ya tiene una historia." accent="Aquí encuentra dirección."
         lead={<>ASA acompaña a <strong>estudiantes-atletas latinoamericanos</strong> con formación, representación y mentoría para que amplíen sus oportunidades, estudien y compitan en Estados Unidos, y decidan con criterio qué viene después.</>}
-        photos={[{ src: img('slider/nuestra-historia.webp'), alt: 'Andrés y Sebastián, fundadores de ASA' }]}
+        photos={[{ src: img('slider/nuestra-historia.webp'), alt: 'Andrés y Sebastián, fundadores de ASA', pos: '82% center' }]}
         bleed
         actions={<LinkButton href={waLink()} target="_blank" rel="noreferrer">Obtén tu diagnóstico gratis {Icon.arrow}</LinkButton>}
       />
@@ -130,7 +130,7 @@ export default function NuestraHistoria() {
         </div>
       </section>
 
-      <FinalCta title={<>No es solo el sueño. <span>Es el plan.</span></>} text="Tu diagnóstico es gratis y te deja claridad sobre dónde estás y qué puedes trabajar, aunque no firmes." secondary={{ label: 'Ver historias de atletas', href: '#/#historias' }} />
+      <FinalCta title={<>No es solo el sueño. <span>Es el plan.</span></>} text="Tu diagnóstico es gratis y te deja claridad sobre dónde estás y qué puedes trabajar, aunque no firmes." secondary={{ label: 'Ver historias de atletas', href: '#/#historias' }} pill={false} badges={false} />
     </>
   )
 }
