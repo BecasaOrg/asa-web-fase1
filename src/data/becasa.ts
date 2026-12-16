@@ -257,19 +257,21 @@ export const allies: { name: string; logo: string }[] = [
 export type Person = { photo: string; name: string; role?: string; short: string; bio?: string[]; played?: string; coached?: string; instagram?: string; linkedin?: string }
 /** Galería histórica: entrenadores que han participado en BECASA (foto, nombre y cargo; sin reseña).
  *  No implica que estén confirmados para la próxima edición. Fotos: Drive "COACHES" (pendiente asignar cada foto). */
-export type PastCoach = { name: string; role: string; photo?: string }
+/** country: código ISO de la bandera del país de origen (esquina superior derecha de la foto). */
+export type PastCoach = { name: string; role: string; photo?: string; country: { iso: string; name: string } }
+const USA = { iso: 'us', name: 'Estados Unidos' }
 export const pastCoaches: PastCoach[] = [
-  { name: 'Dillon Dahl', role: 'Head Coach · Olivet Nazarene University', photo: img('coaches/coach1.webp') },
-  { name: 'Audrye Alejandro-Rivera', role: 'Coach · Webber International University', photo: img('coaches/coach2.webp') },
-  { name: 'Andrés Mauricio Rosas', role: 'Colombia U19 · Selección Bogotá Mayores', photo: img('coaches/coach3.webp') },
-  { name: 'Adam Brewster', role: 'Head Coach · Tabor College', photo: img('coaches/coach4.webp') },
-  { name: 'Aubrey Beaumount', role: 'Head Coach · Louisiana State University in Shreveport', photo: img('coaches/beaumount.webp') },
-  { name: 'Rafael Petry', role: 'Head Coach · Ganja Volleyball Club (Azerbaiyán)', photo: img('coaches/petry.webp') },
-  { name: 'Michel Becker', role: 'Associate Head Coach · Arkansas Little Rock', photo: img('coaches/becker.webp') },
-  { name: 'Janay Yancey', role: 'Head Coach femenino · Talladega College', photo: img('coaches/yancey.webp') },
-  { name: 'Michel DeLisle', role: 'Head Coach femenino · Milwaukee Area Technical College', photo: img('coaches/delisle.webp') },
-  { name: 'Eric Snyder', role: 'Exhead Coach · Campbellsville y Bethel University', photo: img('coaches/snyder.webp') },
-  { name: 'Justin Bass', role: 'Assistant Coach · College of Charleston', photo: img('coaches/bass.webp') },
+  { name: 'Dillon Dahl', role: 'Head Coach · Olivet Nazarene University', photo: img('coaches/coach1.webp'), country: USA },
+  { name: 'Audrye Alejandro-Rivera', role: 'Coach · Webber International University', photo: img('coaches/coach2.webp'), country: { iso: 'pr', name: 'Puerto Rico' } },
+  { name: 'Andrés Mauricio Rosas', role: 'Colombia U19 · Selección Bogotá Mayores', photo: img('coaches/coach3.webp'), country: { iso: 'co', name: 'Colombia' } },
+  { name: 'Adam Brewster', role: 'Head Coach · Tabor College', photo: img('coaches/coach4.webp'), country: USA },
+  { name: 'Aubrey Beaumount', role: 'Head Coach · Louisiana State University in Shreveport', photo: img('coaches/beaumount.webp'), country: USA },
+  { name: 'Rafael Petry', role: 'Head Coach · Ganja Volleyball Club (Azerbaiyán)', photo: img('coaches/petry.webp'), country: { iso: 'br', name: 'Brasil' } },
+  { name: 'Michel Becker', role: 'Associate Head Coach · Arkansas Little Rock', photo: img('coaches/becker.webp'), country: USA },
+  { name: 'Janay Yancey', role: 'Head Coach femenino · Talladega College', photo: img('coaches/yancey.webp'), country: USA },
+  { name: 'Michel DeLisle', role: 'Head Coach femenino · Milwaukee Area Technical College', photo: img('coaches/delisle.webp'), country: USA },
+  { name: 'Eric Snyder', role: 'Head Coach · Georgetown College', photo: img('coaches/snyder.webp'), country: USA },
+  { name: 'Justin Bass', role: 'Assistant Coach · College of Charleston', photo: img('coaches/bass.webp'), country: USA },
 ]
 
 export const coaches: Person[] = [

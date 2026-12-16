@@ -3,6 +3,7 @@ import s from '../pages/Site.module.css'
 import { LinkButton, Icon, Modal, Pending } from './ui/ui'
 import { waLink } from '../data/asa'
 import { img } from '../data/becasa'
+import { useAutoRail } from '../lib/rail'
 
 /**
  * Bloques compartidos de Inicio, Nuestra Historia y Servicios, con la misma línea gráfica de BECASA Camp:
@@ -10,7 +11,8 @@ import { img } from '../data/becasa'
  * listas numeradas como la intro de BECASA y CTA final en panel de vidrio.
  */
 
-export type Pic = { src?: string; sm?: string; alt: string; label?: string }
+/** pos: encuadre en celular (object-position) para que se vean los rostros. */
+export type Pic = { src?: string; sm?: string; alt: string; label?: string; pos?: string }
 
 /** Foto o, si aún no existe, un espacio gris de referencia con la descripción de la foto que va ahí. */
 export function Photo({ pic, className = '', eager }: { pic: Pic; className?: string; eager?: boolean }) {
@@ -44,11 +46,11 @@ export function PageHero({ pills, title, accent, lead, actions, photos, aside, b
   return (
     <section className={`${s.hero} ${bleed ? s.bleed : ''}`}>
       <div className={s.heroMedia} aria-hidden={photos.every(p => p.src) ? true : undefined}>
-        {photos.map((p, i) => <div key={i} className={`${s.heroPic} ${i === k ? s.on : ''}`}><Photo pic={p} eager={i === 0} /></div>)}
+        {photos.map((p, i) => <div key={i} className={`${s.heroPic} ${i === k ? s.on : ''}`} style={p.pos ? { '--pos': p.pos } as CSSProperties : undefined}><Photo pic={p} eager={i === 0} /></div>)}
       </div>
       <div className={`container ${s.heroInner}`}>
         <div className={s.heroCopy}>
-          <div className={s.pills}>{pills.map(p => <span key={p.text} className={`${s.pill} ${p.lime ? s.pillLime : ''}`}>{p.text}</span>)}</div>
+          {pills.length > 0 && <div className={s.pills}>{pills.map(p => <span key={p.text} className={`${s.pill} ${p.lime ? s.pillLime : ''}`}>{p.text}</span>)}</div>}
           <h1 className={`display ${s.heroTitle}`}>{title}{accent && <span>{accent}</span>}</h1>
           <p className={s.heroLead}>{lead}</p>
           {actions && <div className={s.actions}>{actions}</div>}
@@ -92,14 +94,14 @@ export function BecasaBanner({ section = true }: { section?: boolean }) {
 }
 
 /** CTA final: tarjeta con foto y pasos claros para que el atleta y su familia agenden el diagnóstico gratuito. */
-export function FinalCta({ title = <>¿Listo para tu <span>diagnóstico?</span></>, text = 'Sin costo, sin compromiso. Te decimos la verdad, aunque no sea lo que esperas escuchar.', secondary, pic }: { title?: ReactNode; text?: string; secondary?: { label: string; href: string }; pic?: Pic }) {
+export function FinalCta({ title = <>¿Listo para tu <span>diagnóstico?</span></>, text = 'Sin costo, sin compromiso. Te decimos la verdad, aunque no sea lo que esperas escuchar.', secondary, pic, pill = true, badges = true }: { title?: ReactNode; text?: string; secondary?: { label: string; href: string }; pic?: Pic; pill?: boolean; badges?: boolean }) {
   const photo = pic ?? { src: img('carrusel/aula-1.webp'), alt: 'Atleta recibiendo su certificado junto a su entrenador en BECASA Camp' }
   return (
     <section className={`glow ${s.cta}`}>
       <div className="container">
         <div className={s.ctaCard}>
           <div className={s.ctaCopy}>
-            <span className={`${s.pill} ${s.pillLime}`}>Diagnóstico gratuito</span>
+            {pill && <span className={`${s.pill} ${s.pillLime}`}>Diagnóstico gratuito</span>}
             <h2 className={`display ${s.title}`}>{title}</h2>
             <p className={s.lead}>{text}</p>
             <ol className={s.ctaSteps}>
@@ -114,9 +116,11 @@ export function FinalCta({ title = <>¿Listo para tu <span>diagnóstico?</span><
           </div>
           <div className={s.ctaMedia}>
             <Photo pic={photo} className={s.ctaPic} />
-            <ul className={s.ctaBadges} aria-label="Condiciones">
-              <li>Gratis</li><li>Sin compromiso</li><li>Para atletas y familias</li>
-            </ul>
+            {badges && (
+              <ul className={s.ctaBadges} aria-label="Condiciones">
+                <li>Gratis</li><li>Sin compromiso</li><li>Para atletas y familias</li>
+              </ul>
+            )}
           </div>
         </div>
       </div>
@@ -131,6 +135,8 @@ export type Story = { name: string; meta: string; pic: Pic; pic2?: Pic; cut?: st
 export function StoriesMarquee({ stories }: { stories: Story[] }) {
   const [open, setOpen] = useState<Story | null>(null)
   const loop = stories.length > 3
+  // Más rápida que antes (9 s → 6,5 s por historia) y se puede arrastrar con el mouse o deslizar con el dedo.
+  const { track, rail } = useAutoRail(stories.length, 6.5, loop)
   const group = (copy: number) => (
     <ul className={s.storyGroup} aria-hidden={copy > 0 || undefined}>
       {stories.map(st => (
@@ -152,8 +158,8 @@ export function StoriesMarquee({ stories }: { stories: Story[] }) {
   )
   return (
     <>
-      <div className={`${s.storyTrack} ${loop ? s.storyLoop : ''}`} style={{ '--dur': `${stories.length * 9}s` } as CSSProperties}>
-        <div className={s.storyRail}>{group(0)}{loop && group(1)}</div>
+      <div ref={track} className={`${s.storyTrack} ${loop ? s.storyLoop : ''}`}>
+        <div ref={rail} className={s.storyRail}>{group(0)}{loop && group(1)}</div>
       </div>
       <Modal open={!!open} onClose={() => setOpen(null)} label={open?.name ?? 'Historia'} width={980}>
         {open && (
