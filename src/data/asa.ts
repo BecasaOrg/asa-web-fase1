@@ -27,12 +27,12 @@ export const hero = {
 /** Fotos del hero del Inicio (mitad derecha). Fuente: Drive, carpetas de cada atleta. */
 /** Slider del Inicio (piezas editadas por ASA: mitad izquierda oscura, mitad derecha a color). */
 export const heroPhotos = [
-  { src: img('slider/home1.webp'), alt: 'Atletas de voleibol celebrando un punto en su universidad' },
-  { src: img('slider/home2.webp'), alt: 'Tenista universitaria durante un partido' },
-  { src: img('slider/home3.webp'), alt: 'Jugador de voleibol universitario en un torneo nacional NAIA' },
-  { src: img('slider/home4.webp'), alt: 'Tenista universitario celebrando un punto' },
-  { src: img('slider/home5.webp'), alt: 'Equipo universitario de voleibol celebrando en la cancha' },
-  { src: img('slider/home6.webp'), alt: 'Jugadores universitarios de voleibol de los Eagles en un partido' },
+  { src: img('slider/home1.webp'), alt: 'Atletas de voleibol celebrando un punto en su universidad', pos: '81% center' },
+  { src: img('slider/home2.webp'), alt: 'Tenista universitaria durante un partido', pos: '87% center' },
+  { src: img('slider/home3.webp'), alt: 'Jugador de voleibol universitario en un torneo nacional NAIA', pos: '68% center' },
+  { src: img('slider/home4.webp'), alt: 'Tenista universitario celebrando un punto', pos: '70% center' },
+  { src: img('slider/home5.webp'), alt: 'Equipo universitario de voleibol celebrando en la cancha', pos: '93% center' },
+  { src: img('slider/home6.webp'), alt: 'Jugadores universitarios de voleibol de los Eagles en un partido', pos: '81% center' },
 ]
 
 /** Tres principios (boceto Inicio — REQ-002). */

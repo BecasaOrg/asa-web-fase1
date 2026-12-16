@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import s from './CampDetail.module.css'
 import { LinkButton, Pending, Pill, Button } from '../components/ui/ui'
 import Experience from '../components/Experience'
@@ -8,6 +8,7 @@ import { FaqModal, TermsModal } from '../components/TextModals'
 import { benefits, camps, pastCoaches, cop, differentiator, foundation, img, organizers, stats } from '../data/becasa'
 import { waLink } from '../data/asa'
 import { campStatus, tierState, useSession } from '../lib/app'
+import { useAutoRail } from '../lib/rail'
 import Soon from './Soon'
 import { FoundationCarousel, Photo } from '../components/SiteBlocks'
 
@@ -21,7 +22,6 @@ export default function CampDetail({ slug }: { slug: string }) {
   const [faq, setFaq] = useState(false)
   const [tos, setTos] = useState(false)
   const [route, setRoute] = useState(0)
-  const [tier, setTier] = useState(() => { const c = camps.find(x => x.slug === slug); if (!c) return 0; const i = c.prices.findIndex(p => tierState(p) !== 'closed'); return i < 0 ? c.prices.length - 1 : i })
   const [main, setMain] = useState(0)
   if (!camp) return <Soon />
   const r = camp.routes[route]
@@ -69,13 +69,13 @@ export default function CampDetail({ slug }: { slug: string }) {
       <section className={s.section} aria-labelledby="rutas-title">
         <div className="container">
           <p className={s.kick}>Rutas</p>
-          <h2 id="rutas-title" className={`display ${s.sectionTitle}`}>Dos rutas, según tu etapa.</h2>
+          <h2 id="rutas-title" className={`display ${s.sectionTitle}`}>Dos rutas, mismo evento</h2>
           <div className={s.routes}>
             <div className={s.routeText}>
               <div role="tablist" aria-label="Rutas" className={s.routeTabs}>
                 {camp.routes.map((x, k) => (
                   <button key={x.name} role="tab" id={`ruta-${k}`} aria-controls="ruta-panel" aria-selected={route === k} onClick={() => { setRoute(k); setMain(0) }}>
-                    {x.name} · {x.agesShort}
+                    {x.name.replace(/^Ruta /, '')} · {x.ages}
                   </button>
                 ))}
               </div>
@@ -120,35 +120,34 @@ export default function CampDetail({ slug }: { slug: string }) {
         </div>
       </section>
 
-      {/* FECHAS DE INSCRIPCIÓN: pestañas por periodo, como las rutas (H10, H11) */}
+      {/* FECHAS DE INSCRIPCIÓN: los periodos lado a lado (ajuste 14 dic) */}
       <section className={`glow ${s.pricing}`} id="precios" aria-labelledby="precios-title">
         <div className="container">
           <div className={s.pricingCard}>
             <h2 id="precios-title" className={`display ${s.sectionTitle}`}>Fechas de inscripción</h2>
-            <p className={s.sectionLead}>Elige el periodo para ver su valor. El valor es por atleta y tu cupo se confirma con el pago.</p>
-            <div role="tablist" aria-label="Periodos de inscripción" className={`${s.routeTabs} ${s.priceTabs}`}>
-              {camp.prices.map((t, k) => (
-                <button key={t.name} role="tab" id={`periodo-${k}`} aria-controls="periodo-panel" aria-selected={tier === k} onClick={() => setTier(k)}>{t.name}</button>
-              ))}
+            <p className={s.sectionLead}>El valor es por atleta y tu cupo se confirma con el pago.</p>
+            {/* Los dos periodos lado a lado, sin tener que hacer clic para cambiar */}
+            <div className={s.priceGrid}>
+              {camp.prices.map(t => {
+                const ts = tierState(t)
+                const [from, to] = t.label.split(' al ')
+                return (
+                  <article key={t.name} className={`${s.priceDetail} ${ts === 'closed' ? s.closed : ''} ${ts === 'active' ? s.priceOn : ''}`} aria-label={t.name}>
+                    <div className={s.priceDates}>
+                      <h3 className={s.priceName}>{t.name}</h3>
+                      <small>Fechas</small>
+                      <p><b>{from}</b>{to && <><i aria-hidden="true">→</i><b>{to}</b></>}</p>
+                      <Pill tone={ts === 'active' ? 'lime' : 'line'}>{ts === 'active' ? 'Vigente' : ts === 'upcoming' ? 'Próximamente' : 'Cerrado'}</Pill>
+                    </div>
+                    <div className={s.priceValue}>
+                      <small>Valor por atleta</small>
+                      <p className={s.tierPrice}>{cop(t.amount)}<small>COP</small></p>
+                      <LinkButton href={regHref}>Inscribirse</LinkButton>
+                    </div>
+                  </article>
+                )
+              })}
             </div>
-            {(() => {
-              const t = camp.prices[tier]; const ts = tierState(t)
-              const [from, to] = t.label.split(' al ')
-              return (
-                <div className={`${s.priceDetail} ${ts === 'closed' ? s.closed : ''}`} id="periodo-panel" role="tabpanel" aria-labelledby={`periodo-${tier}`} key={tier}>
-                  <div className={s.priceDates}>
-                    <small>Fechas</small>
-                    <p><b>{from}</b>{to && <><i aria-hidden="true">→</i><b>{to}</b></>}</p>
-                    <Pill tone={ts === 'active' ? 'lime' : 'line'}>{ts === 'active' ? 'Vigente' : ts === 'upcoming' ? 'Próximamente' : 'Cerrado'}</Pill>
-                  </div>
-                  <div className={s.priceValue}>
-                    <small>Valor por atleta</small>
-                    <p className={s.tierPrice}>{cop(t.amount)}<small>COP</small></p>
-                    <LinkButton href={regHref}>Inscribirse</LinkButton>
-                  </div>
-                </div>
-              )
-            })()}
             <p className={s.priceNote}>{st.kind === 'soon' ? `${st.label}. Crea tu cuenta hoy y te avisamos cuando abra el registro. ` : ''}No incluye alimentación, alojamiento ni transporte.</p>
           </div>
         </div>
@@ -175,7 +174,7 @@ export default function CampDetail({ slug }: { slug: string }) {
               <p>{differentiator.intro}</p>
               <ul>{differentiator.items.map(i => <li key={i.k}><b>{i.k}:</b> {i.t}</li>)}</ul>
             </div>
-            <Video />
+            <Video vertical src="https://www.instagram.com/reel/DcSIWupN-ac/embed/" link="https://www.instagram.com/reel/DcSIWupN-ac/" />
           </div>
         </div>
       </section>
@@ -257,18 +256,22 @@ export default function CampDetail({ slug }: { slug: string }) {
   )
 }
 
-/** Entrenadores en cinta continua (como las historias de atletas): avanza sola y se pausa al pasar el cursor. */
+/** Entrenadores en cinta continua: avanza sola (más rápido), se pausa al pasar el cursor y se puede arrastrar con el mouse o deslizar. */
 function CoachGallery() {
+  const { track, rail } = useAutoRail(pastCoaches.length, 3.6)
   const card = (c: (typeof pastCoaches)[number], hidden?: boolean) => (
     <li key={c.name} className={s.cCard} aria-hidden={hidden || undefined}>
-      <Photo pic={{ src: c.photo, alt: hidden ? '' : c.name, label: c.name }} className={s.cPic} />
+      <div className={s.cPicWrap}>
+        <Photo pic={{ src: c.photo, alt: hidden ? '' : c.name, label: c.name }} className={s.cPic} />
+        <img className={s.cFlag} src={img(`flags/${c.country.iso}.webp`)} alt={hidden ? '' : `País de origen: ${c.country.name}`} title={c.country.name} width={36} height={27} loading="lazy" />
+      </div>
       <b>{c.name}</b>
       <span>{c.role}</span>
     </li>
   )
   return (
-    <div className={s.cTrack} tabIndex={0} aria-label="Galería de entrenadores">
-      <div className={s.cRail} style={{ '--dur': `${pastCoaches.length * 5}s` } as CSSProperties}>
+    <div ref={track} className={s.cTrack} tabIndex={0} aria-label="Galería de entrenadores: arrastra para ver más">
+      <div ref={rail} className={s.cRail}>
         <ul className={s.cGroup} aria-label="Entrenadores que han participado en BECASA">{pastCoaches.map(c => card(c))}</ul>
         <ul className={s.cGroup} aria-hidden="true">{pastCoaches.map(c => card(c, true))}</ul>
       </div>

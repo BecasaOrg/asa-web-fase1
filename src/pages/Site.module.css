@@ -34,6 +34,7 @@
 .heroPic.on { opacity: 1; }
 .heroPic picture, .heroPic img, .heroPic > div { display: block; width: 100%; height: 100%; }
 .heroPic img { object-fit: cover; object-position: 50% 30%; }
+@media (max-width: 959px) { .heroPic img { object-position: var(--pos, 50% 30%); } }
 .heroPic .ph { background: repeating-linear-gradient(135deg, #2a2f57 0 14px, #313661 14px 28px); color: rgba(255,255,255,.7); }
 /* Fundido hacia el azul para que el texto nunca quede sobre la foto */
 .heroMedia::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(1,4,35,.35) 0%, transparent 25%, rgba(1,4,35,.4) 70%, var(--blue) 100%); }
@@ -141,10 +142,12 @@
 .storyTrack::-webkit-scrollbar { display: none; }
 .storyRail { display: flex; width: max-content; padding-inline: var(--gutter); }
 .storyLoop { overflow: hidden; overflow: clip; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-.storyLoop .storyRail { padding-inline: 0; animation: storiesMove var(--dur, 36s) linear infinite; }
-.storyLoop:hover .storyRail, .storyLoop:focus-within .storyRail { animation-play-state: paused; }
+.storyLoop .storyRail { padding-inline: 0; will-change: transform; }
+.storyLoop { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.storyLoop img { -webkit-user-drag: none; user-select: none; }
+.storyLoop:global(.is-dragging) { cursor: grabbing; }
+.storyLoop:global(.is-dragging) .storyCard { pointer-events: none; }
 @keyframes storiesMove { from { transform: translateX(0) } to { transform: translateX(-50%) } }
-@media (prefers-reduced-motion: reduce) { .storyLoop { overflow-x: auto; } .storyLoop .storyRail { animation: none; } }
 .storyGroup { display: flex; gap: clamp(12px, 1.6vw, 20px); margin: 0; padding: 0 clamp(12px, 1.6vw, 20px) 0 0; list-style: none; }
 /* Se ven tres a la vez en computador */
 .storyItem { flex: none; width: clamp(240px, calc((min(100vw, var(--maxw)) - 2 * var(--gutter) - 40px) / 3), 440px); display: grid; gap: 12px; }
@@ -303,11 +306,14 @@
 .bleed .heroPic.on img { transform: scale(1); }
 .bleed .heroMedia::after { background: linear-gradient(180deg, rgba(1,4,35,.35) 0%, transparent 22%, transparent 72%, var(--blue) 100%), linear-gradient(90deg, rgba(1,4,35,.55) 0%, rgba(1,4,35,.25) 45%, transparent 62%); }
 .bleed .heroInner { padding-top: calc(var(--header-h) + 40px); }
+/* Celular (ajuste 14 dic): la foto va arriba, a buen tamaño y encuadrada en los rostros (--pos por foto);
+   el texto empieza debajo, sobre el degradado, para no tapar las caras. */
 @media (max-width: 959px) {
-  .bleed { min-height: min(100svh, 860px); display: flex; align-items: flex-end; }
-  .bleed .heroInner { width: 100%; padding-top: calc(var(--header-h) + 40vw); }
-  .bleed .heroPic img { object-position: 64% center; }
-  .bleed .heroMedia::after { background: linear-gradient(180deg, rgba(1,4,35,.45) 0%, rgba(1,4,35,.55) 45%, rgba(1,4,35,.88) 80%, var(--blue) 100%); }
+  .bleed { --mh: clamp(380px, 118vw, 560px); min-height: 0; display: block; }
+  .bleed .heroMedia { inset: 0 0 auto 0; height: var(--mh); overflow: hidden; overflow: clip; }
+  .bleed .heroInner { width: 100%; padding-top: calc(var(--mh) - 64px); }
+  .bleed .heroPic img { object-position: var(--pos, 75% center); transform-origin: var(--pos, 75% center); }
+  .bleed .heroMedia::after { background: linear-gradient(180deg, rgba(1,4,35,.55) 0%, transparent 24%, transparent 62%, rgba(1,4,35,.85) 86%, var(--blue) 100%); }
 }
 
 /* Historias: efecto 3D. Al pasar el cursor cambia a la foto 2; el fondo baja a un marco más corto
@@ -335,9 +341,18 @@
 /* Enlaces de las tarjetas alineados abajo en las tres */
 .cardBody { display: flex; flex-direction: column; align-items: flex-start; }
 .cardBody > .textLink { margin-top: auto; padding-top: 6px; }
+/* Botón de las tarjetas "Qué hacemos": cápsula verde (ajuste 15 dic) */
+.cardCta { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px 10px 18px; border-radius: var(--pill); background: var(--lime); color: var(--blue); font-weight: 800; font-size: .95rem; text-decoration: none; transition: transform .25s var(--ease), box-shadow .25s; }
+.cardCta svg { width: 18px; height: 18px; transition: transform .25s var(--ease); }
+.cardCta:hover { box-shadow: 0 8px 22px rgba(214,255,44,.35); }
+.cardCta:hover svg { transform: translateX(4px); }
+.cardCta:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
 .glassCard { height: 100%; }
 /* "Saber más" legible también sobre fotos claras */
 .storyCard .more { background: rgba(1,4,35,.62); border-color: rgba(255,255,255,.35); }
+/* Hover de "Saber más" en Historias reales: cápsula verde con letras oscuras legibles (ajuste 15 dic) */
+.storyCard .more:hover, .storyCard .more:focus-visible { background: var(--lime); border-color: var(--lime); color: var(--blue); }
+.storyCard .more:hover i, .storyCard .more:focus-visible i { background: var(--blue); color: var(--lime); }
 
 /* Carrusel Fundación ASA+ */
 .fCar { display: grid; gap: 12px; min-width: 0; }

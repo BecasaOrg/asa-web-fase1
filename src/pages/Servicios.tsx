@@ -4,7 +4,7 @@ import e from '../components/Experience.module.css'
 import c from './CampDetail.module.css'
 import { Icon, LinkButton } from '../components/ui/ui'
 import { PageHero, SectionHead, FinalCta, Photo, type Pic } from '../components/SiteBlocks'
-import { phases, roles, fit, waLink } from '../data/asa'
+import { phases, roles, fit } from '../data/asa'
 import { img } from '../data/becasa'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -86,19 +86,18 @@ export default function Servicios() {
   return (
     <>
       <PageHero
-        pills={[{ text: 'Servicios', lime: true }, { text: 'Empiezas con un diagnóstico gratuito' }]}
+        pills={[]}
         title="Tu camino al campus," accent="fase por fase."
         lead={<>No necesitas resolver todo hoy. Necesitas saber qué sigue. En cada etapa sabes <strong>en qué fase vas, quién lleva tu proceso y cuál es tu siguiente paso.</strong></>}
         photos={[
-          { src: img('slider/servicios1.webp'), alt: 'Atleta junto a su abuelo con la guía de BECASA' },
-          { src: img('slider/servicios2.webp'), alt: 'Atleta sonriendo junto a su mentor' },
-          { src: img('slider/servicios3.webp'), alt: 'Niña atleta sonriendo en un evento ASA' },
-          { src: img('slider/servicios4.webp'), alt: 'Atleta con su manilla de BECASA' },
+          { src: img('slider/servicios1.webp'), alt: 'Atleta junto a su abuelo con la guía de BECASA', pos: '78% center' },
+          { src: img('slider/servicios2.webp'), alt: 'Atleta sonriendo junto a su mentor', pos: '68% center' },
+          { src: img('slider/servicios3.webp'), alt: 'Niña atleta sonriendo en un evento ASA', pos: '72% center' },
+          { src: img('slider/servicios4.webp'), alt: 'Atleta con su manilla de BECASA', pos: '100% center' },
         ]}
         bleed
         actions={<>
-          <LinkButton href={waLink()} target="_blank" rel="noreferrer">Obtén tu diagnóstico gratis {Icon.arrow}</LinkButton>
-          <a className={s.textLink} href="#ruta" onClick={ev => { ev.preventDefault(); document.getElementById('ruta')?.scrollIntoView({ behavior: 'smooth' }) }}>Ver las fases</a>
+          <LinkButton href="#ruta" onClick={ev => { ev.preventDefault(); document.getElementById('ruta')?.scrollIntoView({ behavior: 'smooth' }) }}>Ver las fases {Icon.arrow}</LinkButton>
         </>}
         aside={
           <div className={`${c.keyFacts} ${s.heroFacts}`}>
@@ -145,7 +144,7 @@ export default function Servicios() {
         </div>
       </section>
 
-      <FinalCta title={<>Ponle fecha <span>al primer paso.</span></>} text="Tu diagnóstico es gratis y te deja claridad sobre dónde estás y qué puedes trabajar, aunque no firmes." />
+      <FinalCta title={<>Ponle fecha <span>al primer paso.</span></>} text="Tu diagnóstico es gratis y te deja claridad sobre dónde estás y qué puedes trabajar, aunque no firmes." pill={false} badges={false} />
     </>
   )
 }

@@ -29,25 +29,23 @@ export default function Home() {
   return (
     <>
       <PageHero
-        pills={[{ text: hero.pill, lime: true }, { text: 'Diagnóstico gratuito' }]}
+        pills={[]}
         title={hero.title[0]} accent={hero.title[1]}
         lead={hero.lead}
         photos={heroPhotos}
         bleed
         actions={<>
-          <LinkButton href={waLink()} target="_blank" rel="noreferrer">Obtén tu diagnóstico gratis {Icon.arrow}</LinkButton>
-          <LinkButton variant="light" href={reg}>Inscríbete a BECASA</LinkButton>
+          <LinkButton href={reg}>Inscríbete a BECASA {Icon.arrow}</LinkButton>
         </>}
         aside={
           <aside className={s.ticket} aria-label="Tu primer paso">
-            <div className={s.ticketHead}><small>Tu primer paso</small><span className={s.ticketPill}>Gratis</span></div>
+            <div className={s.ticketHead}><small>Tu primer paso</small></div>
             <p className={`display ${s.ticketTitle}`}>Diagnóstico gratuito</p>
             <ul className={s.ticketList}>
               <li>Tu nivel deportivo, académico y de inglés</li>
               <li>Qué tan viable es la ruta que buscas, y por qué</li>
               <li>Tus brechas principales y una ruta preliminar</li>
             </ul>
-            <p className={s.ticketNote}>Te llevas claridad aunque no firmes.</p>
             <LinkButton variant="dark" block href={waLink()} target="_blank" rel="noreferrer">Obtén tu diagnóstico gratis</LinkButton>
           </aside>
         }
@@ -75,7 +73,7 @@ export default function Home() {
                   <p className={s.cardKicker}>{o.kicker}</p>
                   <h3 className={`display ${s.cardTitle}`}>{o.title}</h3>
                   <p>{o.text}</p>
-                  <a className={s.textLink} href={o.href}>{o.cta} {Icon.arrow}</a>
+                  <a className={s.cardCta} href={o.href}>{o.cta} {Icon.arrow}</a>
                 </div>
               </article>
             ))}
@@ -94,7 +92,7 @@ export default function Home() {
       {/* BECASA CAMP (reemplaza por ahora la sección "Proceso paso a paso") */}
       <BecasaBanner />
 
-      <FinalCta />
+      <FinalCta pill={false} badges={false} />
     </>
   )
 }

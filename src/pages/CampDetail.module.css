@@ -1,6 +1,7 @@
 /* HERO */
 .hero { position: relative; isolation: isolate; color: var(--white); background: var(--blue); overflow: hidden; overflow: clip; }
 .hero > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 959px) { .hero > img { object-position: 64% center; } }
 .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(1,4,35,.92) 0%, rgba(1,4,35,.6) 55%, rgba(1,4,35,.25) 100%), linear-gradient(0deg, var(--blue) 0%, transparent 40%); }
 .heroInner { padding-top: calc(var(--header-h) + 40px); padding-bottom: clamp(36px, 5vw, 64px); }
 .crumbs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--fs-small); font-weight: 600; color: rgba(255,255,255,.75); }
@@ -291,7 +292,13 @@
 .priceValue .tierPrice { font-family: var(--font-display); font-style: italic; font-weight: 900; color: var(--lime); font-size: clamp(2.8rem, 2rem + 3vw, 4.6rem); line-height: 1; }
 .priceValue .tierPrice small { display: inline; font-size: .32em; font-style: normal; margin: 0 0 0 4px; color: var(--lime); letter-spacing: 0; }
 .priceNote { margin-top: 16px; text-align: center; color: rgba(255,255,255,.78); font-size: var(--fs-small); }
-@media (min-width: 820px) { .priceDetail { grid-template-columns: 1.3fr 1fr; align-items: center; gap: 40px; } .priceValue { justify-items: end; text-align: right; } }
+.priceGrid { display: grid; gap: 18px; margin: 26px auto 0; max-width: 1040px; }
+.priceGrid .priceDetail { margin: 0; max-width: none; align-content: space-between; border-color: rgba(255,255,255,.28); animation: none; }
+.priceGrid .priceDetail.priceOn { border-color: var(--lime); background: rgba(214,255,44,.08); }
+.priceName { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); line-height: 1; margin: 0 0 16px; color: var(--white); }
+.priceGrid .priceDates b { font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.8rem); }
+.priceGrid .priceValue .tierPrice { font-size: clamp(2.4rem, 1.8rem + 2.2vw, 3.6rem); }
+@media (min-width: 760px) { .priceGrid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 559px) { .priceTabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } .priceTabs button { white-space: normal; font-size: .86rem; padding: .6em .4em; } }
 
 /* ---------- Rutas: foto grande + miniaturas en una fila, alineadas con el texto ---------- */
@@ -305,12 +312,17 @@
 /* Entrenadores: cinta continua */
 .cTrack { display: block; margin: clamp(28px, 4vw, 44px) calc(var(--gutter) * -1) 0; padding: 0; overflow: hidden; overflow: clip; grid-auto-flow: unset; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 @media (min-width: 960px) { .cTrack { margin-inline: calc((100vw - 100%) / -2); } }
-.cRail { display: flex; width: max-content; animation: coachesMove var(--dur, 60s) linear infinite; }
-.cTrack:hover .cRail { animation-play-state: paused; }
+.cRail { display: flex; width: max-content; will-change: transform; }
+.cTrack { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.cTrack img { -webkit-user-drag: none; }
+.cTrack:global(.is-dragging) { cursor: grabbing; }
+.cTrack:global(.is-dragging) .cCard { pointer-events: none; }
+.cPicWrap { position: relative; }
+.cPicWrap > .cPic { display: block; } /* la foto vuelve a tener las esquinas redondeadas dentro del contenedor de la bandera */
+.cFlag { position: absolute; top: 14px; right: 14px; z-index: 1; width: 36px; height: 27px; border-radius: 5px; object-fit: cover; box-shadow: 0 0 0 2px var(--white), 0 4px 10px rgba(1,4,35,.3); }
 @keyframes coachesMove { from { transform: translateX(0) } to { transform: translateX(-50%) } }
 .cGroup { display: flex; gap: 16px; margin: 0; padding: 0 16px 0 0; list-style: none; }
 .cGroup .cCard { width: clamp(200px, 22vw, 270px); }
-@media (prefers-reduced-motion: reduce) { .cTrack { overflow-x: auto; } .cRail { animation: none; } }
 .logoSoon { display: grid; place-content: center; gap: 2px; text-align: center; background: var(--gray-100); border: 1.5px dashed var(--gray-200); color: var(--ink-soft); }
 .logoSoon b { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 1rem; color: var(--blue); letter-spacing: .04em; }
 .logoSoon small { font-size: var(--fs-xs); }

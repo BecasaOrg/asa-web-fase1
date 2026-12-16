@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import s from './Landing.module.css'
 import { Icon, LinkButton, Pending, Pill } from '../components/ui/ui'
 import Experience from '../components/Experience'
@@ -10,7 +10,9 @@ import { waBecasa } from '../data/asa'
 import c from './CampDetail.module.css'
 import { campStatus, daysUntil, useSession } from '../lib/app'
 
-const slides = [12, 13, 14, 15, 16].map(n => ({ src: img(`slider/slide${n}.webp`), sm: img(`slider/slide${n}-sm.webp`) }))
+// pos: encuadre en celular para que se vean los rostros (ajuste 14 dic).
+const slidePos: Record<number, string> = { 12: '69% center', 13: '67% center', 14: '77% center', 15: '87% center', 16: '84% center' }
+const slides = [12, 13, 14, 15, 16].map(n => ({ src: img(`slider/slide${n}.webp`), sm: img(`slider/slide${n}-sm.webp`), pos: slidePos[n] }))
 const camp = camps[0]
 
 export default function Landing() {
@@ -35,20 +37,15 @@ export default function Landing() {
       {/* HERO */}
       <section className={s.hero} aria-labelledby="hero-title">
         <div className={s.slides} aria-hidden="true">
-          {slides.map((x, k) => <img key={x.src} src={x.src} srcSet={`${x.sm} 960w, ${x.src} 1920w`} sizes="100vw" alt="" className={k === slide ? s.on : ''} fetchPriority={k === 0 ? 'high' : 'low'} />)}
+          {slides.map((x, k) => <img key={x.src} src={x.src} srcSet={`${x.sm} 960w, ${x.src} 1920w`} sizes="(max-width: 899px) 250vw, 100vw" alt="" className={k === slide ? s.on : ''} style={{ '--pos': x.pos } as CSSProperties} fetchPriority={k === 0 ? 'high' : 'low'} />)}
         </div>
         <div className={s.shade} />
         <div className={`container ${s.heroInner}`}>
           <div>
-            <div className={s.eyebrow}>
-              <Pill tone="lime">Voleibol</Pill>
-              <Pill tone="line">Sexta edición en Colombia</Pill>
-            </div>
             <h1 id="hero-title" className={`display ${s.heroTitle}`}>BECASA Camp 2026<span>Próxima parada: Bucaramanga</span></h1>
             <p className={s.heroText}>Tu talento no es suficiente si no sabes qué hacer con él. BECASA Camp te da <strong>claridad, mentoría y herramientas</strong> para convertirlo en un camino real donde combinas la academia y el deporte.</p>
             <div className={s.heroActions}>
-              <LinkButton href={`#/campamento/${camp.slug}`}>Ver campamento en Bucaramanga {Icon.arrow}</LinkButton>
-              <a className={s.textLink} href="#/" onClick={e => { e.preventDefault(); document.getElementById('campamentos')?.scrollIntoView({ behavior: 'smooth' }) }}>Ver deportes y fechas</a>
+              <LinkButton href="#campamentos" onClick={e => { e.preventDefault(); document.getElementById('campamentos')?.scrollIntoView({ behavior: 'smooth' }) }}>Ver deportes y fechas {Icon.arrow}</LinkButton>
             </div>
             <div className={s.dots} role="group" aria-label="Fotos del encabezado">
               {slides.map((_, k) => <button key={k} aria-label={`Foto ${k + 1}`} aria-current={k === slide} onClick={() => setSlide(k)} />)}
@@ -88,7 +85,7 @@ export default function Landing() {
       {/* INTRO + PROPUESTA DE VALOR */}
       <section className={s.intro} aria-labelledby="intro-title">
         <div className={`container ${s.introGrid}`}>
-          <h2 id="intro-title" className={s.introTitle}>Entrenas, entiendes tu nivel y descubres cómo convertir tu talento en <mark>oportunidades académicas</mark> y de vida.</h2>
+          <h2 id="intro-title" className={`display ${s.introTitle}`}>Entrenas, entiendes tu nivel y descubres cómo convertir tu talento en <mark>oportunidades académicas</mark> y de vida.</h2>
           <ol className={s.props}>
             {valueProps.map(v => <li key={v.k}><b>{v.k}</b><p>{v.t}</p></li>)}
           </ol>
@@ -160,8 +157,7 @@ export default function Landing() {
       <section className={c.partners} aria-labelledby="marcas-title">
         <div className={c.partnerRow}>
           <div className={`container ${c.rowHead}`}>
-            <h2 id="marcas-title" className={c.rowTitle}>Marcas que han hecho posible BECASA</h2>
-            <span className={s.brandsNote}>Ediciones anteriores</span>
+            <h2 id="marcas-title" className="sr-only">Marcas que han hecho posible BECASA</h2>
           </div>
           <div className={c.track}>
             <div className={`${c.marquee} ${c.left}`}>
@@ -185,7 +181,7 @@ export default function Landing() {
           <div className={s.faqGrid}>
             <Faq />
             <div className={s.faqAside}>
-              <Video />
+              <Video vertical src="https://www.instagram.com/reel/DcSIWupN-ac/embed/" link="https://www.instagram.com/reel/DcSIWupN-ac/" />
               <p>¿Tienes otra pregunta? Escríbenos y un mentor de ASA te responde.</p>
               <div><LinkButton variant="ghost" href={waBecasa()} target="_blank" rel="noreferrer">Escribir por WhatsApp</LinkButton></div>
             </div>

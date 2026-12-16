@@ -1,6 +1,6 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import s from './Auth.module.css'
-import { Button, Modal, LinkButton } from '../components/ui/ui'
+import { Button, Modal, LinkButton, Icon } from '../components/ui/ui'
 import { TermsModal } from '../components/TextModals'
 import { camps, img, sports } from '../data/becasa'
 import { auth, go, campStatus, newAthlete, useSession, type Athlete } from '../lib/app'
@@ -22,19 +22,81 @@ const bring = [
   'Carné de EPS o certificado de afiliación (obligatorio).',
   'Al menos una pregunta para los entrenadores o el staff ASA. ¡Queremos que nos conozcas así como nosotros queremos conocerte!',
 ]
-const years = Array.from({ length: 12 }, (_, i) => 2020 + i)
+// Años de graduación de High School: cubre las dos rutas (Discovery 11–14 y Performance 15–25) y a quien ya se graduó.
+const years = Array.from({ length: 2036 - 2000 + 1 }, (_, i) => 2000 + i)
 
-/** Indicativos de país (Notion: el acudiente puede escoger el indicativo de su país). */
-const dialCodes: [string, string][] = [
-  ['+57', 'CO'], ['+1', 'EE. UU./CA'], ['+52', 'MX'], ['+593', 'EC'], ['+51', 'PE'], ['+58', 'VE'], ['+507', 'PA'], ['+506', 'CR'],
-  ['+502', 'GT'], ['+503', 'SV'], ['+504', 'HN'], ['+505', 'NI'], ['+1 809', 'DO'], ['+1 787', 'PR'], ['+591', 'BO'], ['+595', 'PY'],
-  ['+598', 'UY'], ['+56', 'CL'], ['+54', 'AR'], ['+55', 'BR'], ['+34', 'ES'],
+/** Indicativos de país con bandera (Notion: el atleta y el acudiente pueden escoger el indicativo de su país). */
+const dialCodes: { iso: string; code: string; name: string }[] = [
+  { iso: 'co', code: '+57', name: 'Colombia' }, { iso: 'us', code: '+1', name: 'Estados Unidos' }, { iso: 'ca', code: '+1', name: 'Canadá' },
+  { iso: 'mx', code: '+52', name: 'México' }, { iso: 'ec', code: '+593', name: 'Ecuador' }, { iso: 'pe', code: '+51', name: 'Perú' },
+  { iso: 've', code: '+58', name: 'Venezuela' }, { iso: 'pa', code: '+507', name: 'Panamá' }, { iso: 'cr', code: '+506', name: 'Costa Rica' },
+  { iso: 'gt', code: '+502', name: 'Guatemala' }, { iso: 'sv', code: '+503', name: 'El Salvador' }, { iso: 'hn', code: '+504', name: 'Honduras' },
+  { iso: 'ni', code: '+505', name: 'Nicaragua' }, { iso: 'do', code: '+1 809', name: 'República Dominicana' }, { iso: 'pr', code: '+1 787', name: 'Puerto Rico' },
+  { iso: 'bo', code: '+591', name: 'Bolivia' }, { iso: 'py', code: '+595', name: 'Paraguay' }, { iso: 'uy', code: '+598', name: 'Uruguay' },
+  { iso: 'cl', code: '+56', name: 'Chile' }, { iso: 'ar', code: '+54', name: 'Argentina' }, { iso: 'br', code: '+55', name: 'Brasil' },
+  { iso: 'es', code: '+34', name: 'España' },
 ]
+const flag = (iso: string) => img(`flags/${iso}.webp`)
+
+/** Selector de indicativo con bandera visible (las banderas emoji no se ven en Windows, por eso son imágenes). */
 function DialCode({ id, name }: { id: string; name: string }) {
+  const [sel, setSel] = useState(0)
+  const [open, setOpen] = useState(false)
+  const [act, setAct] = useState(0)
+  const wrap = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const btn = useRef<HTMLButtonElement>(null)
+  const c = dialCodes[sel]
+  useEffect(() => {
+    if (!open) return
+    list.current?.focus()
+    const out = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('pointerdown', out)
+    return () => document.removeEventListener('pointerdown', out)
+  }, [open])
+  useEffect(() => { if (open) list.current?.querySelector<HTMLElement>(`[data-i="${act}"]`)?.scrollIntoView({ block: 'nearest' }) }, [act, open])
+  const show = () => { setAct(sel); setOpen(true) }
+  const pick = (i: number) => { setSel(i); setOpen(false); btn.current?.focus() }
+  const onList = (e: KeyboardEvent) => {
+    const n = dialCodes.length
+    if (e.key === 'ArrowDown') { e.preventDefault(); setAct(v => (v + 1) % n) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setAct(v => (v - 1 + n) % n) }
+    else if (e.key === 'Home') { e.preventDefault(); setAct(0) }
+    else if (e.key === 'End') { e.preventDefault(); setAct(n - 1) }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(act) }
+    else if (e.key === 'Escape') { e.preventDefault(); setOpen(false); btn.current?.focus() }
+    else if (e.key === 'Tab') setOpen(false)
+    else if (/^[a-záéíóúñ]$/i.test(e.key)) {
+      const k = e.key.toLowerCase()
+      const next = dialCodes.findIndex((d, i) => i > act && d.name.toLowerCase().startsWith(k))
+      const i = next >= 0 ? next : dialCodes.findIndex(d => d.name.toLowerCase().startsWith(k))
+      if (i >= 0) setAct(i)
+    }
+  }
   return (
-    <select className={s.dial} id={id} name={name} defaultValue="+57" aria-label="Indicativo del país">
-      {dialCodes.map(([c, n]) => <option key={c + n} value={c}>{n} {c}</option>)}
-    </select>
+    <div className={s.dialWrap} ref={wrap}>
+      <input type="hidden" name={name} value={c.code} />
+      <button ref={btn} type="button" id={id} className={s.dial} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`}
+        aria-label={`Indicativo del país: ${c.name} ${c.code}`}
+        onClick={() => (open ? setOpen(false) : show())}
+        onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); show() } }}>
+        <img src={flag(c.iso)} alt="" width={24} height={18} />
+        <span>{c.code}</span>
+        <i aria-hidden="true">{Icon.chevron}</i>
+      </button>
+      {open && (
+        <ul ref={list} id={`${id}-list`} className={s.dialList} role="listbox" tabIndex={-1} aria-label="Indicativo del país" aria-activedescendant={`${id}-o${act}`} onKeyDown={onList}>
+          {dialCodes.map((d, i) => (
+            <li key={d.iso} id={`${id}-o${i}`} data-i={i} role="option" aria-selected={i === sel} className={i === act ? s.dialAct : ''}
+              onPointerEnter={() => setAct(i)} onClick={() => pick(i)}>
+              <img src={flag(d.iso)} alt="" width={24} height={18} loading="lazy" />
+              <span>{d.name}</span>
+              <b>{d.code}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -263,7 +325,7 @@ export default function Auth({ mode, camp: campSlug }: { mode: Mode; camp?: stri
                 <Field id="deporte" label="Deporte" error={err('deporte')}>
                   <select className={s.input} id="deporte" name="deporte" defaultValue={camp?.sport ?? ''} {...inv('deporte')}><option value="" disabled>Selecciona</option>{sports.map(x => <option key={x}>{x}</option>)}</select>
                 </Field>
-                <Field id="graduacion" label="Año de graduación" hint="colegio" error={err('graduacion')}>
+                <Field id="graduacion" label="Año de graduación" hint="High School" error={err('graduacion')}>
                   <select className={s.input} id="graduacion" name="graduacion" defaultValue="" {...inv('graduacion')}><option value="" disabled>Selecciona</option>{years.map(y => <option key={y}>{y}</option>)}</select>
                 </Field>
                 <Field id="whatsapp" label="Número de WhatsApp" error={err('whatsapp')}>
@@ -337,7 +399,7 @@ export default function Auth({ mode, camp: campSlug }: { mode: Mode; camp?: stri
                 {has('experiencia') && <Field id="experiencia" label="Años de experiencia competitiva" error={err('experiencia')}><input className={s.input} id="experiencia" name="experiencia" type="number" min={0} max={25} placeholder="Ej. 4" {...inv('experiencia')} /></Field>}
                 {has('posicion') && (
                   <div className={`${s.field} ${s.full}`}>
-                    <span id="posicion-l" style={{ fontSize: 'var(--fs-small)', fontWeight: 700 }}>Posición en la cancha <i style={{ color: '#c0392b', fontStyle: 'normal' }}>*</i></span>
+                    <span id="posicion-l" style={{ fontSize: 'var(--fs-small)', fontWeight: 700 }}>Posición en la cancha <i style={{ color: '#c0392b', fontStyle: 'normal' }}>*</i> <small style={{ fontWeight: 500, color: 'var(--ink-soft)' }}>(escoge las que aplican)</small></span>
                     <div className={s.chips} role="group" aria-labelledby="posicion-l" id="posicion" tabIndex={-1}>
                       {['Armador/a', 'Opuesto/a', 'Central', 'Punta', 'Líbero', 'Aún no definida'].map(p => <label key={p}><input type="checkbox" name="posicion" value={p} /><span>{p}</span></label>)}
                     </div>

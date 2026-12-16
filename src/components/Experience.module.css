@@ -33,7 +33,9 @@
 
 /* Escenario del carrusel: sangra hasta el borde derecho de la pantalla */
 .viewport { margin-right: calc(var(--gutter) * -1); min-width: 0; clip-path: inset(-24px -100vw -24px 0); }
-.stage { position: relative; min-height: 280px; touch-action: pan-y; animation: fadeIn .5s ease both; }
+.stage { position: relative; min-height: 280px; touch-action: pan-y; animation: fadeIn .5s ease both; cursor: grab; user-select: none; -webkit-user-select: none; }
+.stage.dragging { cursor: grabbing; }
+.stage.dragging .photo { pointer-events: none; }
 @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
 .photo {
   position: absolute; left: 0; top: 0; border-radius: var(--radius); overflow: hidden; overflow: clip;

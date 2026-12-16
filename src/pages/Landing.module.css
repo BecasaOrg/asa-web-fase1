@@ -9,9 +9,13 @@
   linear-gradient(180deg, rgba(1,4,35,.35) 0%, transparent 22%, transparent 72%, var(--blue) 100%),
   linear-gradient(90deg, rgba(1,4,35,.55) 0%, rgba(1,4,35,.25) 45%, transparent 62%); }
 @media (max-width: 899px) {
-  /* En celular el texto ocupa todo el ancho: se oscurece más para que se lea */
-  .slides img { object-position: 64% center; }
-  .shade { background: linear-gradient(180deg, rgba(1,4,35,.45) 0%, rgba(1,4,35,.55) 45%, rgba(1,4,35,.88) 80%, var(--blue) 100%); }
+  /* Celular (ajuste 14 dic): la foto va arriba, a buen tamaño y encuadrada en los rostros; el texto empieza debajo. */
+  .hero { --mh: clamp(380px, 118vw, 560px); min-height: 0; display: block; }
+  .slides, .shade { inset: 0 0 auto 0; height: var(--mh); }
+  .slides { overflow: hidden; overflow: clip; }
+  .slides img { object-position: var(--pos, 72% center); transform-origin: var(--pos, 72% center); }
+  .shade { background: linear-gradient(180deg, rgba(1,4,35,.55) 0%, transparent 24%, transparent 62%, rgba(1,4,35,.85) 86%, var(--blue) 100%); }
+  .hero .heroInner { padding-top: calc(var(--mh) - 64px); }
 }
 .heroInner { width: 100%; padding-top: calc(var(--header-h) + 40px); padding-bottom: 28px; display: grid; gap: 28px; }
 .eyebrow { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -59,7 +63,8 @@
 /* ---------- INTRO ---------- */
 .intro { padding-block: var(--section) calc(var(--section) * .6); }
 .introGrid { display: grid; gap: 32px; }
-.introTitle { font-size: clamp(1.7rem, 1.2rem + 2.2vw, 3rem); font-weight: 700; line-height: 1.12; letter-spacing: -.01em; max-width: 18ch; }
+/* Mismo estilo que los títulos de las demás secciones (display condensada, ajuste 15 dic) */
+.introTitle { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3rem); line-height: .98; max-width: 20ch; }
 .introTitle mark { background: none; color: inherit; box-shadow: inset 0 -.32em 0 var(--lime); }
 .props { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: p; }
 .props li { display: grid; grid-template-columns: 56px 1fr; gap: 6px 14px; padding: 18px 0; border-top: 1px solid var(--gray-200); counter-increment: p; }
